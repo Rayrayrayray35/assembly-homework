@@ -1,0 +1,87 @@
+Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:12:5
+                                                             Page     1-1
+
+
+				;==============================================
+				================
+				; SALMAIN.ASM -- ¹¤×Ê¼ÆËãÖ÷³ÌÐò
+				;
+				; ¶àÄ£¿é½á¹¹:
+				;   SALDATA.ASM  Ô­Ê¼Êý¾Ý
+				;   SALTAB.ASM   ½á¹û±í¶Î
+				;   SALCALC.ASM  Ìî±í + ¼ÆËãÈË¾ùÊÕÈë
+				;   SALPRINT.ASM ´òÓ¡¹¤×Ê±í
+				;   SALMAIN.ASM  Ö÷³ÌÐò
+				;==============================================
+				================
+				
+				        .8086
+				
+ 0000				STACK   segment stack 'STACK'
+ 0000  0100[			        dw 256 dup(0)
+	   0000			
+			 ]	
+				
+ 0200				STACK   ends
+				
+				DGROUP  group   DATA
+ 0000				DATA    segment para public 'DATA'
+ 0000				DATA    ends
+				
+ 0000				CSEG    segment para public 'CODE'
+				        assume cs:CSEG, ds:DGROUP, ss:STACK
+				
+				        extrn  fill_table:near, print_table:nea
+				r
+				
+ 0000				start:
+ 0000  B8 ---- R		        mov  ax,DGROUP
+ 0003  8E D8			        mov  ds,ax
+				
+ 0005  E8 0000 E		        call fill_table             ; Ìî TABLE 
+				¶Î²¢¼ÆËãÈË¾ùÊÕÈë
+ 0008  E8 0000 E		        call print_table            ; ´òÓ¡¹¤×Ê±
+				í
+				
+ 000B  B8 4C00			        mov  ax,4c00h
+ 000E  CD 21			        int  21h
+				
+ 0010				CSEG    ends
+				
+				        end start
+Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:12:5
+                                                             Symbols-1
+
+
+Segments and Groups:
+
+                N a m e         	Length	 Align	Combine Class
+
+CSEG . . . . . . . . . . . . . .  	0010	PARA	PUBLIC	'CODE'
+DGROUP . . . . . . . . . . . . .  	GROUP
+  DATA . . . . . . . . . . . . .  	0000	PARA	PUBLIC	'DATA'
+STACK  . . . . . . . . . . . . .  	0200	PARA	STACK	'STACK'
+
+Symbols:            
+
+                N a m e         	Type	 Value	 Attr
+
+FILL_TABLE . . . . . . . . . . .  	L NEAR	0000	CSEG	External
+
+PRINT_TABLE  . . . . . . . . . .  	L NEAR	0000	CSEG	External
+
+START  . . . . . . . . . . . . .  	L NEAR	0000	CSEG
+
+@CPU . . . . . . . . . . . . . .  	TEXT  257		
+@FILENAME  . . . . . . . . . . .  	TEXT  SALMAIN		
+@VERSION . . . . . . . . . . . .  	TEXT  510		
+
+
+     39 Source  Lines
+     39 Total   Lines
+     13 Symbols
+
+  48024 + 463315 Bytes symbol space free
+
+      0 Warning Errors
+      0 Severe  Errors

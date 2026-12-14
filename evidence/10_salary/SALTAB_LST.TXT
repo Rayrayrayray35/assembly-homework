@@ -1,0 +1,65 @@
+Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:12:5
+                                                             Page     1-1
+
+
+				;==============================================
+				================
+				; SALTAB.ASM -- 结果表段
+				;
+				; 每行 16 字节:
+				;   0..3   年份 4 字节
+				;   4      空格
+				;   5..8   收入 4 字节
+				;   9      空格
+				;   10..11 雇员数 2 字节
+				;   12     空格
+				;   13..14 人均收入 2 字节
+				;   15     空格
+				;==============================================
+				================
+				
+				        .8086
+				
+ 0000				TABLE   segment para public 'TABLE'
+				
+				        public table_buf
+ 0000  0015[			table_buf db 21 dup('year summ ne ?? ')
+	   79 65 61 72 20	
+	   73 75 6D 6D 20	
+	   6E 65 20 3F 3F	
+	   20			
+			 ]	
+				
+				
+ 0150				TABLE   ends
+				
+				        end
+Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:12:5
+                                                             Symbols-1
+
+
+Segments and Groups:
+
+                N a m e         	Length	 Align	Combine Class
+
+TABLE  . . . . . . . . . . . . .  	0150	PARA	PUBLIC	'TABLE'
+
+Symbols:            
+
+                N a m e         	Type	 Value	 Attr
+
+TABLE_BUF  . . . . . . . . . . .  	L BYTE	0000	TABLE	Global	Length = 0015
+
+@CPU . . . . . . . . . . . . . .  	TEXT  257		
+@FILENAME  . . . . . . . . . . .  	TEXT  SALTAB		
+@VERSION . . . . . . . . . . . .  	TEXT  510		
+
+
+     24 Source  Lines
+     24 Total   Lines
+      7 Symbols
+
+  48100 + 463239 Bytes symbol space free
+
+      0 Warning Errors
+      0 Severe  Errors
