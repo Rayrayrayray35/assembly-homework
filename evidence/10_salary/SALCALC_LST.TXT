@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:12:5
+Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:18:5
                                                              Page     1-1
 
 
@@ -56,7 +56,7 @@
  000A  8E C0			        mov  es,ax
 				
  000C  33 F6			        xor  si,si                  ; 年份/收入
-Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:12:5
+Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:18:5
                                                              Page     1-2
 
 
@@ -114,7 +114,7 @@
  006E  26: 89 45 0D		        mov  es:[di+13],ax
 				
  0072  83 C6 04			        add  si,4
-Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:12:5
+Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:18:5
                                                              Page     1-3
 
 
@@ -136,7 +136,7 @@
  0086				CSEG    ends
 				
 				        end
-Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:12:5
+Microsoft (R) Macro Assembler Version 5.10                  12/14/26 11:18:5
                                                              Symbols-1
 
 

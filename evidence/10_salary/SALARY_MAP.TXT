@@ -2,8 +2,8 @@
  Start  Stop   Length Name                   Class
  00000H 001FFH 00200H STACK                  STACK
  00200H 002D1H 000D2H DATA                   DATA
- 002E0H 00441H 00162H CSEG                   CODE
- 00450H 0059FH 00150H TABLE                  TABLE
+ 002E0H 00468H 00189H CSEG                   CODE
+ 00470H 005BFH 00150H TABLE                  TABLE
 
  Origin   Group
  0020:0   DGROUP
