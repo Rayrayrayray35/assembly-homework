@@ -1,0 +1,9 @@
+Turbo C++ Version 3.00 Copyright (c) 1992 Borland International
+ovfmain.c:
+Turbo Link  Version 5.0 Copyright (c) 1992 Borland International
+
+	Available memory 4137016
+Turbo C++ Version 3.00 Copyright (c) 1992 Borland International
+ovfmain.c:
+
+	Available memory 4138792

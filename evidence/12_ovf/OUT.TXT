@@ -1,0 +1,13 @@
+C inline asm + custom INT 4 (INTO) overflow handler
+No JO/JNO; overflow is trapped by INTO.
+
+old INT 4 vector saved: 0070:0008
+
+test 1: 100 + 23
+  result = 123, ovf_count = 0  (no overflow)
+
+test 2: 32767 + 1
+  result = -32768, ovf_count = 1
+  overflow caught by INT 4 handler; signed result is invalid
+
+INT 4 vector restored to 0070:0008.

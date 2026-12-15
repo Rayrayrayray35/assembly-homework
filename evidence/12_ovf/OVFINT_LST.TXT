@@ -1,0 +1,222 @@
+Microsoft (R) Macro Assembler Version 5.10                  12/15/26 08:51:3
+                                                             Page     1-1
+
+
+				;==============================================
+				================
+				; OVFINT.ASM -- ÖØÐ´ INT 4 (INTO Òç³öÖÐ¶Ï) ·þÎñ
+				³ÌÐò
+				;
+				; Ìá¹©Èý¸ö C ¿Éµ÷ÓÃµÄ¹ý³Ì:
+				;   install_int4 : ±£´æ 0000:0010 ´¦µÄ¾ÉÏòÁ¿, Ð
+				´ÈëÐÂÏòÁ¿
+				;   restore_int4 : »Ö¸´¾ÉÏòÁ¿
+				;   new_int4     : ×Ô¶¨Òå ISR, ´òÓ¡ÌáÊ¾, ÉèÖÃ o
+				vf_count, Çå OF, IRET
+				;
+				; ÊµÄ£Ê½ÖÐ¶ÏÏòÁ¿: 4 ºÅÖÐ¶ÏµÄÏòÁ¿µØÖ· = 0000h:00
+				10h
+				;   [0000:0010] = Æ«ÒÆ, [0000:0012] = ¶ÎµØÖ·
+				;==============================================
+				================
+				
+				        .8086
+				
+ 0000				_DATA   segment word public 'DATA'
+ 0000				_DATA   ends
+				DGROUP  group   _DATA
+				
+				        extrn  _ovf_count:word
+				        extrn  _old_off:word
+				        extrn  _old_seg:word
+				
+ 0000				_TEXT   segment byte public 'CODE'
+				        assume cs:_TEXT, ds:DGROUP
+				
+				        public _install_int4, _restore_int4, _n
+				ew_int4
+				
+				;----------------------------------------------
+				----------------
+				; install_int4: ±£´æ¾É INT 4 ÏòÁ¿, °²×° new_int
+				4
+				;----------------------------------------------
+				----------------
+ 0000				_install_int4 proc near
+ 0000  50			        push ax
+ 0001  06			        push es
+ 0002  9C			        pushf
+ 0003  FA			        cli
+ 0004  33 C0			        xor  ax,ax
+ 0006  8E C0			        mov  es,ax
+ 0008  26: A1 0010		        mov  ax,word ptr es:[0010h]
+ 000C  A3 0000 E		        mov  word ptr [_old_off],ax
+ 000F  26: A1 0012		        mov  ax,word ptr es:[0012h]
+ 0013  A3 0000 E		        mov  word ptr [_old_seg],ax
+ 0016  26: C7 06 0010 0042 R	        mov  word ptr es:[0010h],offset _new_in
+				t4
+ 001D  26: C7 06 0012 ---- R	        mov  word ptr es:[0012h],seg _new_int4
+Microsoft (R) Macro Assembler Version 5.10                  12/15/26 08:51:3
+                                                             Page     1-2
+
+
+ 0024  9D			        popf
+ 0025  07			        pop  es
+ 0026  58			        pop  ax
+ 0027  C3			        ret
+ 0028				_install_int4 endp
+				
+				;----------------------------------------------
+				----------------
+				; restore_int4: »Ö¸´¾É INT 4 ÏòÁ¿
+				;----------------------------------------------
+				----------------
+ 0028				_restore_int4 proc near
+ 0028  50			        push ax
+ 0029  06			        push es
+ 002A  9C			        pushf
+ 002B  FA			        cli
+ 002C  33 C0			        xor  ax,ax
+ 002E  8E C0			        mov  es,ax
+ 0030  A1 0000 E		        mov  ax,word ptr [_old_off]
+ 0033  26: A3 0010		        mov  word ptr es:[0010h],ax
+ 0037  A1 0000 E		        mov  ax,word ptr [_old_seg]
+ 003A  26: A3 0012		        mov  word ptr es:[0012h],ax
+ 003E  9D			        popf
+ 003F  07			        pop  es
+ 0040  58			        pop  ax
+ 0041  C3			        ret
+ 0042				_restore_int4 endp
+				
+				;----------------------------------------------
+				----------------
+				; new_int4: ×Ô¶¨Òå INTO ÖÐ¶Ï·þÎñ³ÌÐò
+				;   Èë¿Ú: CPU ÒÑÑ¹Èë IP, CS, FLAGS
+				;   Õ»Ö¡: [bp+2]=IP, [bp+4]=CS, [bp+6]=FLAGS
+				;----------------------------------------------
+				----------------
+ 0042				_new_int4 proc far
+ 0042  55			        push bp
+ 0043  8B EC			        mov  bp,sp
+ 0045  50			        push ax
+ 0046  53			        push bx
+ 0047  51			        push cx
+ 0048  52			        push dx
+ 0049  1E			        push ds
+ 004A  06			        push es
+ 004B  56			        push si
+ 004C  57			        push di
+				
+				        ; ±ê¼ÇÒç³ö·¢Éú
+ 004D  C7 06 0000 E 0001	        mov  word ptr [_ovf_count],1
+				
+				        ; Çå±£´æµÄ FLAGS ÖÐµÄ OF (bit 11 = 0800
+				h), ·µ»Øºó OF=0
+ 0053  81 66 06 F7FF		        and  word ptr [bp+6],0f7ffh
+				
+Microsoft (R) Macro Assembler Version 5.10                  12/15/26 08:51:3
+                                                             Page     1-3
+
+
+				        ; ÓÃ BIOS INT 10h Êä³öÌáÊ¾, ±ÜÃâÔÚ ISR 
+				ÖÐµ÷ÓÃ DOS
+ 0058  0E			        push cs
+ 0059  1F			        pop  ds
+ 005A  BE 007F R		        mov  si,offset msg
+ 005D  E8 006A R		        call printstr
+				
+ 0060  5F			        pop  di
+ 0061  5E			        pop  si
+ 0062  07			        pop  es
+ 0063  1F			        pop  ds
+ 0064  5A			        pop  dx
+ 0065  59			        pop  cx
+ 0066  5B			        pop  bx
+ 0067  58			        pop  ax
+ 0068  5D			        pop  bp
+ 0069  CF			        iret
+ 006A				_new_int4 endp
+				
+				;----------------------------------------------
+				----------------
+				; printstr: ÓÃ INT 10h/AH=0Eh Êä³ö DS:SI µÄ 0 ½
+				áÎ²×Ö·û´®
+				;----------------------------------------------
+				----------------
+ 006A				printstr proc near
+ 006A  50			        push ax
+ 006B  53			        push bx
+ 006C  56			        push si
+ 006D				ps_loop:
+ 006D  AC			        lodsb
+ 006E  84 C0			        test al,al
+ 0070  74 09			        jz   ps_done
+ 0072  B4 0E			        mov  ah,0eh
+ 0074  BB 0007			        mov  bx,0007h
+ 0077  CD 10			        int  10h
+ 0079  EB F2			        jmp  ps_loop
+ 007B				ps_done:
+ 007B  5E			        pop  si
+ 007C  5B			        pop  bx
+ 007D  58			        pop  ax
+ 007E  C3			        ret
+ 007F				printstr endp
+				
+ 007F  2A 2A 2A 20 49 4E	msg     db '*** INT 4 (INTO): signed overflow c
+				aught! ***',13,10,0
+       54 20 34 20 28 49	
+       4E 54 4F 29 3A 20	
+       73 69 67 6E 65 64	
+       20 6F 76 65 72 66	
+       6C 6F 77 20 63 61	
+       75 67 68 74 21 20	
+       2A 2A 2A 0D 0A 00	
+				
+Microsoft (R) Macro Assembler Version 5.10                  12/15/26 08:51:3
+                                                             Page     1-4
+
+
+ 00AF				_TEXT   ends
+				
+				        end
+Microsoft (R) Macro Assembler Version 5.10                  12/15/26 08:51:3
+                                                             Symbols-1
+
+
+Segments and Groups:
+
+                N a m e         	Length	 Align	Combine Class
+
+DGROUP . . . . . . . . . . . . .  	GROUP
+  _DATA  . . . . . . . . . . . .  	0000	WORD	PUBLIC	'DATA'
+_TEXT  . . . . . . . . . . . . .  	00AF	BYTE	PUBLIC	'CODE'
+
+Symbols:            
+
+                N a m e         	Type	 Value	 Attr
+
+MSG  . . . . . . . . . . . . . .  	L BYTE	007F	_TEXT
+
+PRINTSTR . . . . . . . . . . . .  	N PROC	006A	_TEXT	Length = 0015
+PS_DONE  . . . . . . . . . . . .  	L NEAR	007B	_TEXT
+PS_LOOP  . . . . . . . . . . . .  	L NEAR	006D	_TEXT
+
+@CPU . . . . . . . . . . . . . .  	TEXT  257		
+@FILENAME  . . . . . . . . . . .  	TEXT  OVFINT		
+@VERSION . . . . . . . . . . . .  	TEXT  510		
+_install_int4  . . . . . . . . .  	N PROC	0000	_TEXT	Global	Length = 0028
+_new_int4  . . . . . . . . . . .  	F PROC	0042	_TEXT	Global	Length = 0028
+_old_off . . . . . . . . . . . .  	V WORD	0000		External
+_old_seg . . . . . . . . . . . .  	V WORD	0000		External
+_ovf_count . . . . . . . . . . .  	V WORD	0000		External
+_restore_int4  . . . . . . . . .  	N PROC	0028	_TEXT	Global	Length = 001A
+
+
+    137 Source  Lines
+    137 Total   Lines
+     20 Symbols
+
+  47738 + 457456 Bytes symbol space free
+
+      0 Warning Errors
+      0 Severe  Errors

@@ -1,0 +1,29 @@
+OVFINT.LST excerpt (key machine code)
+=====================================
+
+INT 4 vector in real mode:
+  vector address = 0000h:0010h
+  [0000:0010] = offset, [0000:0012] = segment
+
+_install_int4:
+  0008  26:A1 0010          mov  ax,word ptr es:[0010h]   ; old offset
+  000F  26:A1 0012          mov  ax,word ptr es:[0012h]   ; old segment
+  0016  26:C7 06 0010 0042 R mov  es:[0010h],offset _new_int4
+  001D  26:C7 06 0012 ---- R mov  es:[0012h],seg _new_int4
+
+_new_int4:
+  and  word ptr [bp+6],0f7ffh   ; clear OF in saved FLAGS (bit 11)
+  ...
+  int  10h                      ; BIOS teletype output for message
+  ...
+  iret                          ; return from interrupt
+
+_restore_int4:
+  mov  es:[0010h],ax            ; restore old offset
+  mov  es:[0012h],ax            ; restore old segment
+
+No JO/JNO instruction exists in OVFINT.ASM or in the generated
+OVFMAIN.ASM.  OVFMAIN.ASM contains:
+  add  ax, DGROUP:_g_b
+  into
+and the C source uses only inline asm + INTO.
