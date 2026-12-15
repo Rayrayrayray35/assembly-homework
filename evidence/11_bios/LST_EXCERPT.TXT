@@ -1,0 +1,37 @@
+BIOSKEY.LST excerpt (machine code / offsets)
+============================================
+
+0108  B4 02           mov  ah,02h          ; INT 16h: get Shift status
+010A  CD 16           int  16h
+010C  A8 03           test al,03h          ; bit0 right Shift, bit1 left Shift
+010E  75 21           jnz  done
+
+0110  B4 01           mov  ah,01h          ; INT 16h: check keystroke
+0112  CD 16           int  16h
+0114  74 F2           jz   poll_loop
+
+0116  B4 00           mov  ah,00h          ; INT 16h: read key
+0118  CD 16           int  16h              ; AH=scan code, AL=ASCII
+
+011A  80 FC 2A        cmp  ah,2ah          ; left Shift
+011D  74 12           je   done
+011F  80 FC 36        cmp  ah,36h          ; right Shift
+0122  74 0D           je   done
+
+0124  84 C0           test al,al           ; extended key (AL=0): skip
+0126  74 E0           jz   poll_loop
+
+0128  B4 0E           mov  ah,0eh          ; INT 10h: teletype output
+012A  BB 0007         mov  bx,0007h
+012D  CD 10           int  10h
+
+0131  C3              ret                  ; return to DOS (no INT 21h)
+
+013F  CD 10           int  10h              ; prompt character output
+0146  C3              ret
+
+Notes:
+  - The file contains no INT 21h instruction.
+  - LINK 3.64 reports "L4021: no stack segment" for a COM program;
+    this is expected because a .COM image has no EXE stack segment.
+  - EXE2BIN converts BIOSKEY.EXE to BIOSKEY.COM (129 bytes).

@@ -1,0 +1,171 @@
+Microsoft (R) Macro Assembler Version 5.10                  12/15/26 08:35:0
+                                                             Page     1-1
+
+
+				;==============================================
+				================
+				; BIOSKEY.ASM -- BIOS ¼üÅÌÖÐ¶Ï INT 16h + ÏÔÊ¾ÖÐ
+				¶Ï INT 10h
+				;
+				; ¹¦ÄÜ:
+				;   1. ÂÖÑ¯¼üÅÌ, ¶ÁÈ¡°´¼ü
+				;   2. ¿ÉÏÔÊ¾×Ö·ûÓÃ INT 10h/AH=0Eh »ØÏÔ
+				;   3. ¼ì²âµ½×ó Shift (2Ah) »òÓÒ Shift (36h) ºó
+				½áÊø
+				;   4. ²»Ê¹ÓÃ INT 21h
+				;
+				; ËµÃ÷:
+				;   - INT 16h/AH=02h: ¶Á Shift ×´Ì¬, AL bit0=ÓÒ
+				 Shift, bit1=×ó Shift
+				;   - INT 16h/AH=01h: ²éÑ¯ÊÇ·ñÓÐ°´¼ü, ZF=1 ±íÊ¾
+				ÎÞ
+				;   - INT 16h/AH=00h: ¶Á°´¼ü, AH=É¨ÃèÂë, AL=ASC
+				II
+				;   - INT 10h/AH=0Eh: µç´«·½Ê½ÏÔÊ¾ AL ÖÐµÄ×Ö·û
+				;   - ½áÊøÊ±ÓÃ RET ·µ»Ø DOS (COM ³ÌÐòÈë¿ÚÕ»ÖÐÓÐ
+				·µ»Øµ½ PSP:0000 µÄµØÖ·,
+				;     ÄÇÀïÊÇ DOS µÄ INT 20h Ö¸Áî), ³ÌÐò×ÔÉíÃ»ÓÐ
+				Ê¹ÓÃ INT 21h.
+				;==============================================
+				================
+				
+				        .8086
+ 0000				CSEG    segment para public 'CODE'
+				        assume cs:CSEG, ds:CSEG, ss:CSEG, es:CS
+				EG
+ 0100				        org 100h
+				
+ 0100				start:
+ 0100  0E			        push cs
+ 0101  1F			        pop  ds                    ; COM ³ÌÐò: 
+				DS=CS
+				
+ 0102  BE 0147 R		        mov  si,offset prompt
+ 0105  E8 0132 R		        call printstr
+				
+ 0108				poll_loop:
+				        ; ---- ÏÈ²é Shift ×´Ì¬: ×ó/ÓÒ Shift ¶¼Í
+				Ë³ö ----
+ 0108  B4 02			        mov  ah,02h
+ 010A  CD 16			        int  16h
+ 010C  A8 03			        test al,03h                ; bit0 ÓÒ Sh
+				ift, bit1 ×ó Shift
+ 010E  75 21			        jnz  done
+				
+				        ; ---- ²éÑ¯ÊÇ·ñÓÐ°´¼ü ----
+ 0110  B4 01			        mov  ah,01h
+ 0112  CD 16			        int  16h
+ 0114  74 F2			        jz   poll_loop             ; ZF=1: Ã»ÓÐ
+Microsoft (R) Macro Assembler Version 5.10                  12/15/26 08:35:0
+                                                             Page     1-2
+
+
+				°´¼ü
+				
+				        ; ---- ¶ÁÈ¡°´¼ü: AH=É¨ÃèÂë, AL=ASCII --
+				--
+ 0116  B4 00			        mov  ah,00h
+ 0118  CD 16			        int  16h
+				
+				        ; Shift ¼üµ¥¶À°´ÏÂÊ±Ò²¿ÉÄÜ·µ»ØÉ¨ÃèÂë
+ 011A  80 FC 2A			        cmp  ah,2ah                ; ×ó Shift
+ 011D  74 12			        je   done
+ 011F  80 FC 36			        cmp  ah,36h                ; ÓÒ Shift
+ 0122  74 0D			        je   done
+				
+				        ; À©Õ¹¼ü (AL=0, Èç·½Ïò¼ü) Ã»ÓÐ¶ÔÓ¦ ASCI
+				I ×Ö·û, ²»ÏÔÊ¾
+ 0124  84 C0			        test al,al
+ 0126  74 E0			        jz   poll_loop
+				
+				        ; ---- ÏÔÊ¾×Ö·û: INT 10h µç´«Êä³ö ----
+ 0128  B4 0E			        mov  ah,0eh
+ 012A  BB 0007			        mov  bx,0007h              ; BH=Ò³ºÅ 0,
+				 BL=Ç°¾°É« 7
+ 012D  CD 10			        int  10h
+ 012F  EB D7			        jmp  poll_loop
+				
+ 0131				done:
+ 0131  C3			        ret                        ; ·µ»Ø DOS
+				
+				;----------------------------------------------
+				----------------
+				; printstr: ÓÃ INT 10h ÏÔÊ¾ DS:SI µÄ 0 ½áÎ²×Ö·û
+				´®
+				;----------------------------------------------
+				----------------
+ 0132				printstr proc near
+ 0132  50			        push ax
+ 0133  53			        push bx
+ 0134  56			        push si
+ 0135				ps_loop:
+ 0135  AC			        lodsb
+ 0136  84 C0			        test al,al
+ 0138  74 09			        jz   ps_done
+ 013A  B4 0E			        mov  ah,0eh
+ 013C  BB 0007			        mov  bx,0007h
+ 013F  CD 10			        int  10h
+ 0141  EB F2			        jmp  ps_loop
+ 0143				ps_done:
+ 0143  5E			        pop  si
+ 0144  5B			        pop  bx
+ 0145  58			        pop  ax
+ 0146  C3			        ret
+ 0147				printstr endp
+				
+ 0147  42 49 4F 53 20 49	prompt  db 'BIOS INT 16h/10h echo. Press keys; 
+Microsoft (R) Macro Assembler Version 5.10                  12/15/26 08:35:0
+                                                             Page     1-3
+
+
+				press Shift to exit.',13,10,0
+       4E 54 20 31 36 68	
+       2F 31 30 68 20 65	
+       63 68 6F 2E 20 50	
+       72 65 73 73 20 6B	
+       65 79 73 3B 20 70	
+       72 65 73 73 20 53	
+       68 69 66 74 20 74	
+       6F 20 65 78 69 74	
+       2E 0D 0A 00		
+				
+ 0181				CSEG    ends
+				
+				        end start
+Microsoft (R) Macro Assembler Version 5.10                  12/15/26 08:35:0
+                                                             Symbols-1
+
+
+Segments and Groups:
+
+                N a m e         	Length	 Align	Combine Class
+
+CSEG . . . . . . . . . . . . . .  	0181	PARA	PUBLIC	'CODE'
+
+Symbols:            
+
+                N a m e         	Type	 Value	 Attr
+
+DONE . . . . . . . . . . . . . .  	L NEAR	0131	CSEG
+
+POLL_LOOP  . . . . . . . . . . .  	L NEAR	0108	CSEG
+PRINTSTR . . . . . . . . . . . .  	N PROC	0132	CSEG	Length = 0015
+PROMPT . . . . . . . . . . . . .  	L BYTE	0147	CSEG
+PS_DONE  . . . . . . . . . . . .  	L NEAR	0143	CSEG
+PS_LOOP  . . . . . . . . . . . .  	L NEAR	0135	CSEG
+
+START  . . . . . . . . . . . . .  	L NEAR	0100	CSEG
+
+@CPU . . . . . . . . . . . . . .  	TEXT  257		
+@FILENAME  . . . . . . . . . . .  	TEXT  BIOSKEY		
+@VERSION . . . . . . . . . . . .  	TEXT  510		
+
+
+     92 Source  Lines
+     92 Total   Lines
+     14 Symbols
+
+  47984 + 459260 Bytes symbol space free
+
+      0 Warning Errors
+      0 Severe  Errors

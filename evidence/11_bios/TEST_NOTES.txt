@@ -1,0 +1,36 @@
+BIOSKEY.COM test notes
+======================
+
+Program under test:
+  BIOSKEY.COM (129 bytes), built from src/11_bios/BIOSKEY.ASM.
+  It uses INT 16h for keyboard input and INT 10h/AH=0Eh for display.
+  It contains no INT 21h instruction.
+
+Test method:
+  DOSBox 0.74-3 runs TESTRUN.BAT:
+    CLS
+    BIOSKEY
+    SCRDUMP
+  SCRDUMP is a test-only helper that reads the 80x25 text video memory
+  at B800:0000 and writes it to SCR.TXT.  It is not part of BIOSKEY.COM.
+  Keys are injected into the DOSBox window; Shift is sent with keybd_event.
+
+Left Shift test:
+  typed: abc123
+  then pressed: left Shift (VK_LSHIFT, scan code 2Ah)
+  screen dump: SCR_LEFT.TXT
+  first two lines:
+    BIOS INT 16h/10h echo. Press keys; press Shift to exit.
+    abc123
+
+Right Shift test:
+  typed: xyz
+  then pressed: right Shift (VK_RSHIFT, scan code 36h)
+  screen dump: SCR_RIGHT.TXT
+  first two lines:
+    BIOS INT 16h/10h echo. Press keys; press Shift to exit.
+    xyz
+
+In both runs BIOSKEY returned to DOS and the following SCRDUMP command
+executed, proving that the program terminated on the Shift key.
+The Shift key itself is not echoed.

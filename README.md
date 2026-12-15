@@ -1,6 +1,6 @@
 # 汇编语言课程作业
 
-本仓库收录 8086 汇编语言课程的十次作业：环境搭建与 Hello World、ASCII 表、进制转换、求和、九九乘法表、九九乘法表纠错、递归（斐波那契数列）、输出日历、多模块输出日历、工资计算。
+本仓库收录 8086 汇编语言课程的十一次作业：环境搭建与 Hello World、ASCII 表、进制转换、求和、九九乘法表、九九乘法表纠错、递归（斐波那契数列）、输出日历、多模块输出日历、工资计算、BIOS 键盘中断调用。
 所有程序均已在 **DOSBox 0.74-3 + MASM 5.10 / LINK 3.64**（C 部分使用 **Turbo C 3.0**）下实测通过。
 
 ## 作业一览
@@ -17,6 +17,7 @@
 | 8 | 输出指定年份（1900~2099）和月份（1~12）的月历（题目 6） | 两个代码段 + 远调用（9A/CB）；Zeller 同余式；寄存器/数据段/栈三种传参；条件跳转 ±127 与 A2053；短/近/远跳转机器码；C 反汇编对照 | [`src/08_calendar`](src/08_calendar) | [`作业8_输出日历_报告.docx`](reports/作业8_输出日历_报告.docx) |
 | 9 | 改写日历为多模块：至少 3 个源程序 + 宏汇编（题目 7） | 4 个 .ASM + 1 个 .INC；PUBLIC/EXTRN + DGROUP；宏 PRINTSTR/NEWLINE/SAVEREGS/PROLOG；同段 E8 / 跨段 9A；多文件近/远调用与重定位；CALL/RET 的 CS/IP/SP 栈观察 | [`src/09_multical`](src/09_multical) | [`作业9_多模块日历_报告.docx`](reports/作业9_多模块日历_报告.docx) |
 | 10 | 工资计算（王爽教材课程设计 1）：把 DATA 数据写入 TABLE，计算并打印人均收入 | 5 个源程序；DGROUP/TABLE 独立段；32 位除法防溢出；32 位十进制打印的两步除法；多模块 PUBLIC/EXTRN | [`src/10_salary`](src/10_salary) | [`作业10_工资计算_报告.docx`](reports/作业10_工资计算_报告.docx) |
+| 11 | BIOS 键盘中断调用：INT 16h 读键 + INT 10h 显示，按左/右 Shift 退出 | INT 16h AH=02h/01h/00h；Shift 状态位与扫描码 2Ah/36h；INT 10h AH=0Eh 电传输出；不使用 INT 21h；COM 的 RET 返回 DOS | [`src/11_bios`](src/11_bios) | [`作业11_BIOS键盘中断_报告.docx`](reports/作业11_BIOS键盘中断_报告.docx) |
 
 ## 目录结构
 
@@ -32,7 +33,8 @@
 │  ├─ 07_fib/           fib.asm（大数递归）、fib16.asm（栈轨迹）、fib_dbg.asm、fib.c、fibbig.c + 反汇编注释
 │  ├─ 08_calendar/      calendar.asm（两代码段 + 远调用）、jumpdemo.asm、jumpbad.asm、cal.c + 反汇编注释
 │  ├─ 09_multical/      CALMAIN/CALDATE/CALDISP/CALDATA + CALMAC.INC、CALLDEMO、CN/CF 多文件调用、CALLTRACE
-│  └─ 10_salary/        SALDATA/SALTAB/SALCALC/SALPRINT/SALMAIN（工资表 + 32 位除法）
+│  ├─ 10_salary/        SALDATA/SALTAB/SALCALC/SALPRINT/SALMAIN（工资表 + 32 位除法）
+│  └─ 11_bios/          BIOSKEY.ASM（INT 16h/10h，Shift 退出，COM）
 ├─ reports/             Word 报告（提交版）
 │  └─ markdown/         同内容 Markdown，便于在线阅读
 ├─ evidence/            汇编/链接/运行输出（每个作业的实际结果）
@@ -93,6 +95,7 @@ EXCHANGE
 - 作业 8：输入 `2026`、`11` → 输出 2026 年 11 月月历；1900-02（28 天）、2000-02（29 天）、2099-12 等边界全部通过；18 组输出与 Python `calendar` 逐字节一致，2400 个月的星期/天数校验 `algo_bad = 0`
 - 作业 9：多模块日历（4 个 .ASM + 1 个 .INC）输出与作业 8 逐字节一致；`CALL` 实测同段 `E8 53 00`、多文件同段 `E8 46 01`、跨段 `9A 00 00 0D 00`；`CALLTRACE` 看到近调用 SP-2 / 远调用 SP-4，`[SP]`/`[SP+2]` 分别是返回 IP/CS
 - 作业 10：输入数据 21 年，输出 `1975 16 3 5` … `1995 5937000 17800 333`；人均收入全部正确，32 位收入 `5937000` 正常打印，无除法溢出
+- 作业 11：`BIOSKEY.COM` 回显 `abc123` / `xyz`，左 Shift、右 Shift 均能退出；`SCR_LEFT.TXT`、`SCR_RIGHT.TXT` 验证显存输出，程序不含 INT 21h
 
 ## 说明
 
